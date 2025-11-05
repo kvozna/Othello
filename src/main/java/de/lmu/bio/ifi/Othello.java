@@ -15,6 +15,8 @@ public class Othello implements Game {
     private final int[] dxArray = new int[] {1, 1, 1, 0, 0, -1, -1, -1};
     private final int[] dyArray = new int[] {-1, 0, 1, -1, 1, -1, 0, 1};
     private final int[][] board;
+    private int blackStones = 0;
+    private int whiteStones = 0;
 
     public Othello() {
         board = new int[SIZE][SIZE];
@@ -39,6 +41,12 @@ public class Othello implements Game {
             return false;
         }
 
+        if (getPossibleMoves(playerOne).isEmpty()) {
+            System.out.println("You have to pass!");
+            playerOneturn = !playerOneturn;
+            return false;
+        }
+
 
         if (!isInBounds(x, y)) {
             System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
@@ -58,6 +66,7 @@ public class Othello implements Game {
             }
             if (validMove) {
                 this.board[y][x] = BLACK;
+                blackStones += 1;
                 System.out.println("Player One (X) took a position " + "(" + x + "," + y + ")");
             }
 
@@ -72,6 +81,7 @@ public class Othello implements Game {
 
             if (validMove) {
                 this.board[y][x] = WHITE;
+                whiteStones += 1;
                 System.out.println("Player Two (O) took a position " + "(" + x + "," + y + ")");
             }
 
@@ -133,7 +143,23 @@ public class Othello implements Game {
 
     @Override
     public GameStatus gameStatus() {
-        return null;
+
+        List<Move> blackMoves = getPossibleMoves(true);
+        List<Move> whiteMoves = getPossibleMoves(false);
+
+        boolean blackCanMove = (blackMoves != null && !blackMoves.isEmpty());
+        boolean whiteCanMove = (whiteMoves != null && !whiteMoves.isEmpty());
+
+        if (!blackCanMove && !whiteCanMove) {
+            if (whiteStones == blackStones) {
+                return GameStatus.DRAW;
+            } else if (whiteStones > blackStones) {
+                return GameStatus.PLAYER_2_WON;
+            } else {
+                return GameStatus.PLAYER_1_WON;
+            }
+        }
+        return GameStatus.RUNNING;
     }
 
     @Override
@@ -188,6 +214,7 @@ public class Othello implements Game {
                 }
                 sb.append(symbol).append(" ");
             }
+
             sb.append("\n");
         }
         return sb.toString();
