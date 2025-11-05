@@ -190,7 +190,7 @@ public class Othello implements Game {
         } else {
             System.out.print("Possible moves for " + (playerOne ? "X" : "O"));
             for (Move m : possibleMovesList) {
-                System.out.print(" (" + m.x + "," + m.y + ")");
+                System.out.print(" (" + m.x + "/" + m.y + ")");
             }
             System.out.println();
         }
