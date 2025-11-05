@@ -13,18 +13,14 @@ public class Othello implements Game {
     private boolean playerOneturn = true;
     private final int[] dxArray = new int[] {1, 1, 1, 0, 0, -1, -1, -1};
     private final int[] dyArray = new int[] {-1, 0, 1, -1, 1, -1, 0, 1};
-    private boolean validMove = false;
-
-
-
     private final int[][] board;
 
     public Othello() {
         board = new int[SIZE][SIZE];
 
         board[3][3] = WHITE;
-        board[4][3] = BLACK;
         board[4][4] = WHITE;
+        board[4][3] = BLACK;
         board[3][4] = BLACK;
     }
 
@@ -35,6 +31,8 @@ public class Othello implements Game {
 
     @Override
     public boolean makeMove(boolean playerOne, int x, int y) {
+        boolean validMove = false;
+
         if (!isInBounds(x, y)) {
             System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
             return false;
@@ -44,7 +42,6 @@ public class Othello implements Game {
             return false;
         }
 
-        if (playerOneturn) {
             if (playerOne) {
                 for (int i = 0; i < dxArray.length; i++) {
                     if (checkDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE)) {
@@ -78,12 +75,10 @@ public class Othello implements Game {
                 playerOneturn = !playerOneturn;
                 return true;
             } else {
+                System.out.println("Invalid move!");
                 return false;
             }
 
-        }
-
-        return false;
     }
 
     public boolean checkDirection(int x, int y, int dx, int dy, int ownColour, int enemyColour) {
@@ -95,6 +90,7 @@ public class Othello implements Game {
         }
 
         while (true) {
+
             nx += dx;
             ny += dy;
 

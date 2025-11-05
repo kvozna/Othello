@@ -6,7 +6,10 @@ public class RUNNER {
         othello1.makeMove(true, 1,0);
         System.out.println(othello1);
 
-        othello1.makeMove(false, 2,0);
+        othello1.makeMove(false, 5,3);
+        System.out.println(othello1);
+
+        othello1.makeMove(false, 4,5);
         System.out.println(othello1);
     }
 }
