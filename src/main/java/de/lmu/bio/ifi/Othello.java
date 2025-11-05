@@ -39,53 +39,52 @@ public class Othello implements Game {
             return false;
         }
 
-        if (playerOneturn) {
-            if (!isInBounds(x, y)) {
-                System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
-                return false;
 
-            } else if (board[y][x] != EMPTY) {
-                System.out.println("(" + x + "," + y + ")" + " field is occupied!");
-                return false;
-            }
+        if (!isInBounds(x, y)) {
+            System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
+            return false;
 
-            if (playerOne) {
-                for (int i = 0; i < dxArray.length; i++) {
-                    if (checkDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE)) {
-                        flipDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE);
-
-                        validMove = true;
-                    }
-                }
-                if (validMove) {
-                    this.board[y][x] = BLACK;
-                    System.out.println("Player One (X) took a position " + "(" + x + "," + y + ")");
-                }
-
-            } else {
-                for (int i = 0; i < dxArray.length; i++) {
-                    if (checkDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK)) {
-                        flipDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK);
-
-                        validMove = true;
-                    }
-                }
-
-                if (validMove) {
-                    this.board[y][x] = WHITE;
-                    System.out.println("Player Two (O) took a position " + "(" + x + "," + y + ")");
-                }
-
-            }
+        } else if (board[y][x] != EMPTY) {
+            System.out.println("(" + x + "," + y + ")" + " field is occupied!");
+            return false;
         }
 
-            if (validMove) {
-                playerOneturn = !playerOneturn;
-                return true;
-            } else {
-                System.out.println("Invalid move!");
-                return false;
+        if (playerOne) {
+            for (int i = 0; i < dxArray.length; i++) {
+                if (checkDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE)) {
+                    flipDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE);
+                    validMove = true;
+                }
             }
+            if (validMove) {
+                this.board[y][x] = BLACK;
+                System.out.println("Player One (X) took a position " + "(" + x + "," + y + ")");
+            }
+
+        } else {
+            for (int i = 0; i < dxArray.length; i++) {
+                if (checkDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK)) {
+                    flipDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK);
+
+                    validMove = true;
+                }
+            }
+
+            if (validMove) {
+                this.board[y][x] = WHITE;
+                System.out.println("Player Two (O) took a position " + "(" + x + "," + y + ")");
+            }
+
+        }
+
+
+        if (validMove) {
+            playerOneturn = !playerOneturn;
+            return true;
+        } else {
+            System.out.println("Invalid move!");
+            return false;
+        }
 
     }
 
@@ -98,11 +97,10 @@ public class Othello implements Game {
         }
 
         while (true) {
-
             nx += dx;
             ny += dy;
 
-            if (!isInBounds(nx, ny) || (board[ny][nx] == EMPTY)) {
+            if (!isInBounds(nx, ny) || board[ny][nx] == EMPTY) {
                 return false;
             }
 
@@ -160,6 +158,15 @@ public class Othello implements Game {
                 }
             }
 
+        }
+        if (possibleMovesList.isEmpty()) {
+            System.out.println("No possible moves for " + (playerOne ? "X" : "O"));
+        } else {
+            System.out.print("Possible moves for " + (playerOne ? "X" : "O"));
+            for (Move m : possibleMovesList) {
+                System.out.print(" (" + m.x + "," + m.y + ")");
+            }
+            System.out.println();
         }
 
         return possibleMovesList;
