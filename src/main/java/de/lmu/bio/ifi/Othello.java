@@ -2,6 +2,7 @@ package de.lmu.bio.ifi;
 
 import szte.mi.Move;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Othello implements Game {
@@ -33,14 +34,20 @@ public class Othello implements Game {
     public boolean makeMove(boolean playerOne, int x, int y) {
         boolean validMove = false;
 
-        if (!isInBounds(x, y)) {
-            System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
-            return false;
-
-        } else if (board[y][x] != EMPTY) {
-            System.out.println("(" + x + "," + y + ")"+ " field is occupied!");
+        if (playerOneturn != playerOne) {
+            System.out.println("It's not your turn!");
             return false;
         }
+
+        if (playerOneturn) {
+            if (!isInBounds(x, y)) {
+                System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
+                return false;
+
+            } else if (board[y][x] != EMPTY) {
+                System.out.println("(" + x + "," + y + ")" + " field is occupied!");
+                return false;
+            }
 
             if (playerOne) {
                 for (int i = 0; i < dxArray.length; i++) {
@@ -70,6 +77,7 @@ public class Othello implements Game {
                 }
 
             }
+        }
 
             if (validMove) {
                 playerOneturn = !playerOneturn;
@@ -132,7 +140,29 @@ public class Othello implements Game {
 
     @Override
     public List<Move> getPossibleMoves(boolean playerOne) {
-        return List.of();
+        List<Move> possibleMovesList = new ArrayList<>();
+        int ownColour = playerOne ? BLACK : WHITE;
+        int enemyColour = playerOne ? WHITE : BLACK;
+
+        if (playerOne != playerOneturn) {
+            return null;
+        }
+
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                if (board[y][x] == EMPTY) {
+                    for (int i = 0; i < dxArray.length; i++) {
+                        if (checkDirection(x, y, dxArray[i], dyArray[i], ownColour, enemyColour)) {
+                            possibleMovesList.add(new Move(x, y));
+                            break;
+                        }
+                    }
+                }
+            }
+
+        }
+
+        return possibleMovesList;
     }
 
     @Override
