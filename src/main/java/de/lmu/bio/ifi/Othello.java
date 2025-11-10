@@ -18,6 +18,12 @@ public class Othello implements Game {
     private int blackStones = 0;
     private int whiteStones = 0;
 
+    //int array -> bite array
+    //bits board
+    //2mit der score-matrix
+    //monte calro
+    //mini max alpha beta (2zuerst scoring function optimieren)
+
     public Othello() {
         board = new int[SIZE][SIZE];
 
@@ -212,7 +218,11 @@ public class Othello implements Game {
                 } else {
                     symbol = '.';
                 }
-                sb.append(symbol).append(" ");
+                sb.append(symbol);
+
+                if (x < SIZE - 1) {
+                    sb.append(" ");
+                }
             }
 
             sb.append("\n");
