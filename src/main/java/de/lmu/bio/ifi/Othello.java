@@ -15,8 +15,6 @@ public class Othello implements Game {
     private final int[] dxArray = new int[] {1, 1, 1, 0, 0, -1, -1, -1};
     private final int[] dyArray = new int[] {-1, 0, 1, -1, 1, -1, 0, 1};
     private final int[][] board;
-    private int blackStones = 0;
-    private int whiteStones = 0;
 
     //int array -> bite array
     //bits board
@@ -32,6 +30,17 @@ public class Othello implements Game {
         board[4][3] = BLACK;
         board[3][4] = BLACK;
     }
+
+
+    public Othello(int[][] existingBoard) {
+        board = new int[SIZE][SIZE];
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                board[y][x] = existingBoard[y][x];
+            }
+        }
+    }
+
 
     public int[][] getBoard () {
         return board;
@@ -49,7 +58,7 @@ public class Othello implements Game {
 
         if (getPossibleMoves(playerOne).isEmpty()) {
             System.out.println("You have to pass!");
-            playerOneturn = !playerOneturn;
+            switchTurn();
             return false;
         }
 
@@ -72,8 +81,7 @@ public class Othello implements Game {
             }
             if (validMove) {
                 this.board[y][x] = BLACK;
-                blackStones += 1;
-                System.out.println("Player One (X) took a position " + "(" + x + "," + y + ")");
+                //System.out.println("Player One (X) took a position " + "(" + x + "," + y + ")");
             }
 
         } else {
@@ -87,8 +95,65 @@ public class Othello implements Game {
 
             if (validMove) {
                 this.board[y][x] = WHITE;
-                whiteStones += 1;
-                System.out.println("Player Two (O) took a position " + "(" + x + "," + y + ")");
+                //System.out.println("Player Two (O) took a position " + "(" + x + "," + y + ")");
+            }
+
+        }
+
+
+        if (validMove) {
+            switchTurn();
+            return true;
+        } else {
+            System.out.println("Invalid move!");
+            return false;
+        }
+
+    }
+
+
+    public void newMakeMove(boolean playerOne, int x, int y) {
+        /*boolean validMove = false;
+
+        if (playerOneturn != playerOne) {
+            return false;
+        }
+
+        if (getPossibleMoves(playerOne).isEmpty()) {
+            playerOneturn = !playerOneturn;
+            return false;
+        }
+
+
+        if (!isInBounds(x, y)) {
+            return false;
+
+        } else if (board[y][x] != EMPTY) {
+            return false;
+        }
+
+        if (playerOne) {
+            for (int i = 0; i < dxArray.length; i++) {
+                if (checkDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE)) {
+                    flipDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE);
+                    validMove = true;
+                }
+            }
+            if (validMove) {
+                this.board[y][x] = BLACK;
+            }
+
+        } else {
+            for (int i = 0; i < dxArray.length; i++) {
+                if (checkDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK)) {
+                    flipDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK);
+
+                    validMove = true;
+                }
+            }
+
+            if (validMove) {
+                this.board[y][x] = WHITE;
             }
 
         }
@@ -98,9 +163,21 @@ public class Othello implements Game {
             playerOneturn = !playerOneturn;
             return true;
         } else {
-            System.out.println("Invalid move!");
             return false;
+        }*/
+
+        int ownColour = playerOne ? BLACK : WHITE;
+        int enemyColour = playerOne ? WHITE : BLACK;
+
+        this.board[y][x] = ownColour;
+
+        for (int i = 0; i < dxArray.length; i++) {
+            if (checkDirection(x, y, dxArray[i], dyArray[i], ownColour, enemyColour)) {
+                flipDirection(x, y, dxArray[i], dyArray[i], ownColour, enemyColour);
+            }
         }
+
+        switchTurn();
 
     }
 
@@ -150,22 +227,58 @@ public class Othello implements Game {
     @Override
     public GameStatus gameStatus() {
 
-        List<Move> blackMoves = getPossibleMoves(true);
-        List<Move> whiteMoves = getPossibleMoves(false);
+        List<Move> blackMoves = PossibleMoves(true);
+        List<Move> whiteMoves = PossibleMoves(false);
 
         boolean blackCanMove = (blackMoves != null && !blackMoves.isEmpty());
         boolean whiteCanMove = (whiteMoves != null && !whiteMoves.isEmpty());
 
         if (!blackCanMove && !whiteCanMove) {
-            if (whiteStones == blackStones) {
-                return GameStatus.DRAW;
-            } else if (whiteStones > blackStones) {
-                return GameStatus.PLAYER_2_WON;
-            } else {
-                return GameStatus.PLAYER_1_WON;
+            int blackStones = 0;
+            int whiteStones = 0;
+
+            for (int y = 0; y < SIZE; y++) {
+                for (int x = 0; x < SIZE; x++) {
+                    if (board[y][x] == BLACK) {
+                        blackStones++;
+                    } else if (board[y][x] == WHITE) {
+                        whiteStones++;
+                    }
+                }
             }
-        }
+                if (blackStones > whiteStones) {
+                    return GameStatus.PLAYER_1_WON;
+                } else if (blackStones < whiteStones){
+                    return GameStatus.PLAYER_2_WON;
+                } else {
+                    return GameStatus.DRAW;
+                }
+            }
+
         return GameStatus.RUNNING;
+    }
+
+    public List<Move> PossibleMoves(boolean playerOne) {
+        List<Move> possibleMovesList = new ArrayList<>();
+        int ownColour = playerOne ? BLACK : WHITE;
+        int enemyColour = playerOne ? WHITE : BLACK;
+
+
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                if (board[y][x] == EMPTY) {
+                    for (int i = 0; i < dxArray.length; i++) {
+                        if (checkDirection(x, y, dxArray[i], dyArray[i], ownColour, enemyColour)) {
+                            possibleMovesList.add(new Move(x, y));
+                            break;
+                        }
+                    }
+                }
+            }
+
+        }
+
+        return possibleMovesList;
     }
 
     @Override
@@ -192,16 +305,24 @@ public class Othello implements Game {
 
         }
         if (possibleMovesList.isEmpty()) {
-            System.out.println("No possible moves for " + (playerOne ? "X" : "O"));
+            //System.out.println("No possible moves for " + (playerOne ? "X" : "O"));
         } else {
-            System.out.print("Possible moves for " + (playerOne ? "X" : "O"));
+            //System.out.print("Possible moves for " + (playerOne ? "X" : "O"));
             for (Move m : possibleMovesList) {
-                System.out.print(" (" + m.x + "/" + m.y + ")");
+                //System.out.print(" (" + m.x + "/" + m.y + ")");
             }
-            System.out.println();
+            //System.out.println();
         }
 
         return possibleMovesList;
+    }
+
+    public void setTurn(boolean playerOne) {
+        this.playerOneturn = playerOne;
+    }
+
+    public void switchTurn() {
+        this.playerOneturn = !this.playerOneturn;
     }
 
     @Override
