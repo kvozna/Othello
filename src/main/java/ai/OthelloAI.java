@@ -17,6 +17,7 @@ public class OthelloAI implements Player {
     private boolean isFirstPlayer;
     private long timeRemaining;
     private Random random = new Random();
+    private boolean isGameStart = true;
 
     private static final int[][] SCORE_MATRIX = {
             {120, -20, 20, 5, 5, 20, -20, 120},
@@ -43,6 +44,7 @@ public class OthelloAI implements Player {
         this.timeRemaining = t;
         this.random = rnd;
         this.model = new Othello();
+        this.isGameStart = true;
     }
 
     @Override
@@ -54,6 +56,13 @@ public class OthelloAI implements Player {
                 model.switchTurn();
             } else {
                 model.newMakeMove(!isFirstPlayer, prevMove.x, prevMove.y);
+            }
+            isGameStart = false;
+        } else {
+            if (isFirstPlayer && isGameStart) {
+                isGameStart = false;
+            } else {
+                model.switchTurn();
             }
         }
 
@@ -67,7 +76,12 @@ public class OthelloAI implements Player {
         }
 
         int depth = 5;
+
         Move bestMove = findBestMove(depth);
+
+        if (bestMove == null && !moves.isEmpty()) {
+            bestMove = moves.get(0);
+        }
 
         if (bestMove != null) {
             model.newMakeMove(isFirstPlayer, bestMove.x, bestMove.y);

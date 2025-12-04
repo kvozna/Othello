@@ -16,11 +16,6 @@ public class Othello implements Game {
     private final int[] dyArray = new int[] {-1, 0, 1, -1, 1, -1, 0, 1};
     private final int[][] board;
 
-    //int array -> bite array
-    //bits board
-    //2mit der score-matrix
-    //monte calro
-    //mini max alpha beta (2zuerst scoring function optimieren)
 
     public Othello() {
         board = new int[SIZE][SIZE];
@@ -113,58 +108,6 @@ public class Othello implements Game {
 
 
     public void newMakeMove(boolean playerOne, int x, int y) {
-        /*boolean validMove = false;
-
-        if (playerOneturn != playerOne) {
-            return false;
-        }
-
-        if (getPossibleMoves(playerOne).isEmpty()) {
-            playerOneturn = !playerOneturn;
-            return false;
-        }
-
-
-        if (!isInBounds(x, y)) {
-            return false;
-
-        } else if (board[y][x] != EMPTY) {
-            return false;
-        }
-
-        if (playerOne) {
-            for (int i = 0; i < dxArray.length; i++) {
-                if (checkDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE)) {
-                    flipDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE);
-                    validMove = true;
-                }
-            }
-            if (validMove) {
-                this.board[y][x] = BLACK;
-            }
-
-        } else {
-            for (int i = 0; i < dxArray.length; i++) {
-                if (checkDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK)) {
-                    flipDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK);
-
-                    validMove = true;
-                }
-            }
-
-            if (validMove) {
-                this.board[y][x] = WHITE;
-            }
-
-        }
-
-
-        if (validMove) {
-            playerOneturn = !playerOneturn;
-            return true;
-        } else {
-            return false;
-        }*/
 
         int ownColour = playerOne ? BLACK : WHITE;
         int enemyColour = playerOne ? WHITE : BLACK;

@@ -184,14 +184,14 @@ public class OthelloGUI extends Application {
     }
 
     private Circle createMoon(Color lightColor, Color darkColor) {
-        double radius = (TITLE_SIZE / 2) - 8; //bit smaller than backround field
+        double radius = (TITLE_SIZE / 2) - 8; //a bit smaller than backround field
         Circle moon = new Circle(radius);
 
         //3D Effekt: Licht kommt von oben links
         RadialGradient gradient = new RadialGradient(
                 135,      //focusAngle (Lichtwinkel)
                 0.5,      //focusDistance
-                0.3, 0.3, //centerX, centerY (Lichtpunkt verschoben für 3D)
+                0.3, 0.3, //centerX, centerY
                 0.8,      //radius
                 true,     //proportional
                 CycleMethod.NO_CYCLE,
@@ -237,26 +237,30 @@ public class OthelloGUI extends Application {
         GameStatus currentStatus = model.gameStatus();
         if (currentStatus == GameStatus.RUNNING) {
 
-            if (PlayerOneTurn) {
-                //statusLabel.setText("YOUR turn!(X)");
+            /*if (PlayerOneTurn) {
+                statusLabel.setText("YOUR turn!(X)");
             } else {
                 statusLabel.setText("AI(O) is thinking...");
-            }
+            }*/
 
         } else if (currentStatus == GameStatus.PLAYER_1_WON) {
             statusLabel.setText("YOU(X) WON!");
+            statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
             disableButtons();
 
         } else if (currentStatus == GameStatus.PLAYER_2_WON) {
             statusLabel.setText("AI(O) WON!");
+            statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
             disableButtons();
 
         } else if (currentStatus == GameStatus.DRAW) {
             statusLabel.setText("It's a DRAW!");
+            statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
             disableButtons();
         }
 
     }
+
 
     public void resetGame() {
         model = new Othello();
