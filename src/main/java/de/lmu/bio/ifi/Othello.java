@@ -44,19 +44,31 @@ public class Othello implements Game {
 
     @Override
     public boolean makeMove(boolean playerOne, int x, int y) {
-        boolean validMove = false;
 
         if (playerOneturn != playerOne) {
-            System.out.println("It's not your turn!");
+            //System.out.println("It's not your turn!");
             return false;
         }
 
-        if (getPossibleMoves(playerOne).isEmpty()) {
-            System.out.println("You have to pass!");
+
+        if (x == -1 && y == -1) {
+            List<Move> legal = PossibleMoves(playerOne);
+            if (legal == null || legal.isEmpty()) {
+                switchTurn();
+                return true;
+            } else {
+                System.out.println("You have legal moves, can't pass!");
+                return false;
+            }
+        }
+
+        //automatic pass:
+        List<Move> possible = PossibleMoves(playerOne);
+        if (possible == null || possible.isEmpty()) {
+            System.out.println("No possible moves, pass!");
             switchTurn();
-            return false;
+            return true;
         }
-
 
         if (!isInBounds(x, y)) {
             System.out.println("(" + x + "," + y + ")" + " are invalid coordinates!");
@@ -67,6 +79,8 @@ public class Othello implements Game {
             return false;
         }
 
+        boolean validMove = false;
+
         if (playerOne) {
             for (int i = 0; i < dxArray.length; i++) {
                 if (checkDirection(x, y, dxArray[i], dyArray[i], BLACK, WHITE)) {
@@ -76,21 +90,18 @@ public class Othello implements Game {
             }
             if (validMove) {
                 this.board[y][x] = BLACK;
-                //System.out.println("Player One (X) took a position " + "(" + x + "," + y + ")");
             }
 
         } else {
             for (int i = 0; i < dxArray.length; i++) {
                 if (checkDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK)) {
                     flipDirection(x, y, dxArray[i], dyArray[i], WHITE, BLACK);
-
                     validMove = true;
                 }
             }
 
             if (validMove) {
                 this.board[y][x] = WHITE;
-                //System.out.println("Player Two (O) took a position " + "(" + x + "," + y + ")");
             }
 
         }
@@ -111,6 +122,11 @@ public class Othello implements Game {
 
         int ownColour = playerOne ? BLACK : WHITE;
         int enemyColour = playerOne ? WHITE : BLACK;
+
+        if (x == -1 && y == -1) {
+            switchTurn();
+            return;
+        }
 
         this.board[y][x] = ownColour;
 
@@ -156,15 +172,11 @@ public class Othello implements Game {
         int nx = x + dx;
         int ny = y + dy;
 
-       while (isInBounds(nx, ny) && board[ny][nx] == enemyColour) {
-           board[ny][nx] = ownColour;
-           nx += dx;
-           ny += dy;
-
-           if (!isInBounds(nx, ny) || board[ny][nx] == ownColour || board[ny][nx] == EMPTY) {
-               break;
-           }
-       }
+        while (isInBounds(nx, ny) && board[ny][nx] == enemyColour) {
+            board[ny][nx] = ownColour;
+            nx += dx;
+            ny += dy;
+        }
     }
 
     @Override
@@ -189,14 +201,14 @@ public class Othello implements Game {
                     }
                 }
             }
-                if (blackStones > whiteStones) {
-                    return GameStatus.PLAYER_1_WON;
-                } else if (blackStones < whiteStones){
-                    return GameStatus.PLAYER_2_WON;
-                } else {
-                    return GameStatus.DRAW;
-                }
+            if (blackStones > whiteStones) {
+                return GameStatus.PLAYER_1_WON;
+            } else if (blackStones < whiteStones){
+                return GameStatus.PLAYER_2_WON;
+            } else {
+                return GameStatus.DRAW;
             }
+        }
 
         return GameStatus.RUNNING;
     }
@@ -246,15 +258,6 @@ public class Othello implements Game {
                 }
             }
 
-        }
-        if (possibleMovesList.isEmpty()) {
-            //System.out.println("No possible moves for " + (playerOne ? "X" : "O"));
-        } else {
-            //System.out.print("Possible moves for " + (playerOne ? "X" : "O"));
-            for (Move m : possibleMovesList) {
-                //System.out.print(" (" + m.x + "/" + m.y + ")");
-            }
-            //System.out.println();
         }
 
         return possibleMovesList;

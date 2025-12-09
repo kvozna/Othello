@@ -40,7 +40,6 @@ public class OthelloGUI extends Application {
         this.ai = new OthelloAI();
         ai.setModel(model);
         ai.init(1, 0L, new Random());
-
     }
 
 
@@ -56,7 +55,7 @@ public class OthelloGUI extends Application {
         model = new Othello();
         ai = new OthelloAI();
         ai.setModel(model);
-        ai.init(WHITE,0L, new Random());
+        ai.init(1,0L, new Random());
 
         for (int i = 0; i < SIZE; i++) {
             for (int j = 0; j < SIZE; j++) {
@@ -71,48 +70,47 @@ public class OthelloGUI extends Application {
                 int col = j;
 
                 b1.setOnAction((eventHandler) -> {
-                    if (model.makeMove(PlayerOneTurn, col, row)) {
 
+                    List<Move> possible = model.getPossibleMoves(PlayerOneTurn);
+
+                    if (possible.isEmpty()) {
+                        statusLabel.setText("YOU must PASS!");
+                        model.makeMove(PlayerOneTurn, -1, -1);
                         PlayerOneTurn = !PlayerOneTurn;
-
                         updateView();
                         checkGameStatus();
-                        if(model.gameStatus() == GameStatus.RUNNING) {
-                            Move prev = new Move(col, row);
-                            Move aiMove = ai.nextMove(prev, 0L,0L);
 
-                            if (aiMove != null) {
-                                model.makeMove(PlayerOneTurn, aiMove.x, aiMove.y);
-                                PlayerOneTurn = !PlayerOneTurn;
-                                updateView();
-                                checkGameStatus();
-
-                            }
+                        if (!PlayerOneTurn && model.gameStatus() == GameStatus.RUNNING) {
+                            runAITurn();
                         }
+                        return;
+                    }
 
-                    } else {
+                    boolean moveOK = model.makeMove(PlayerOneTurn, col, row);
+
+                    if (!moveOK) {
                         statusLabel.setText("Invalid move!");
-                        statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
+                        statusLabel.setText("");
+                        return;
+                    }
+
+                    PlayerOneTurn = !PlayerOneTurn;
+                    updateView();
+                    checkGameStatus();
+
+                    if (!PlayerOneTurn && model.gameStatus() == GameStatus.RUNNING) {
+                        runAITurn();
                     }
                 });
+
             }
         }
+
 
         buttons[3][3].setGraphic(createMoon(Color.WHITE, Color.LIGHTGRAY));
         buttons[4][4].setGraphic(createMoon(Color.WHITE, Color.LIGHTGRAY));
         buttons[4][3].setGraphic(createMoon(Color.DARKSLATEBLUE, Color.BLACK));
         buttons[3][4].setGraphic(createMoon(Color.DARKSLATEBLUE, Color.BLACK));
-        if (PlayerOneTurn) {
-            buttons[5][4].setGraphic(createHologram());
-            buttons[4][5].setGraphic(createHologram());
-            buttons[2][3].setGraphic(createHologram());
-            buttons[3][2].setGraphic(createHologram());
-        } else {
-            buttons[5][4].setGraphic(createHologram());
-            buttons[4][5].setGraphic(createHologram());
-            buttons[2][3].setGraphic(createHologram());
-            buttons[3][2].setGraphic(createHologram());
-        }
 
         Button b2 = new Button("Reset game");
         b2.setPrefSize(120,30);
@@ -129,7 +127,7 @@ public class OthelloGUI extends Application {
         statusLabel = new Label("");
         statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
 
-        VBox bottomBox = new VBox(10); // 5 = Abstand
+        VBox bottomBox = new VBox(10);
         bottomBox.setAlignment(Pos.CENTER);
         bottomBox.getChildren().addAll(statusLabel, b2);
         bottomBox.setStyle("-fx-background-color: #111; -fx-padding: 10px;");
@@ -144,8 +142,54 @@ public class OthelloGUI extends Application {
         stage.setTitle("Othello Moon Edition");
         stage.setScene(scene);
         stage.show();
-        stage.show();
+
+
+        updateView();
+
+        List<Move> playerMoves = model.getPossibleMoves(true);
+        if (playerMoves == null || playerMoves.isEmpty()) {
+            statusLabel.setText("You have no PASS!");
+            statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
+            model.switchTurn();
+            PlayerOneTurn = false;
+
+            Move aiMove = ai.nextMove(null, 0L, 0L);
+            if (aiMove != null) {
+                model.makeMove(false, aiMove.x, aiMove.y);
+                PlayerOneTurn = true;
+                model.setTurn(true);
+            } else {
+
+                model.switchTurn();
+                PlayerOneTurn = true;
+            }
+            updateView();
+            checkGameStatus();
+        }
     }
+
+    private void runAITurn() {
+        List<Move> possibleAI = model.getPossibleMoves(false);
+
+        if (possibleAI.isEmpty()) {
+            statusLabel.setText("AI must pass!");
+            model.makeMove(false, -1, -1);
+            PlayerOneTurn = true;
+            updateView();
+            checkGameStatus();
+            return;
+        }
+
+        Move aiMove = ai.nextMove(null, 0L, 0L);
+        if (aiMove != null) {
+            model.makeMove(false, aiMove.x, aiMove.y);
+        }
+
+        PlayerOneTurn = true;
+        updateView();
+        checkGameStatus();
+    }
+
 
     public void updateView() {
         int[][] board = model.getBoard();
@@ -163,8 +207,10 @@ public class OthelloGUI extends Application {
                 } else {
                     button.setGraphic(null);
                 }
+                button.setDisable(false);
             }
         }
+
 
         if (PlayerOneTurn) {
             List<Move> possibleMoves = model.getPossibleMoves(true);
@@ -180,30 +226,25 @@ public class OthelloGUI extends Application {
                 }
             }
         }
-
     }
 
     private Circle createMoon(Color lightColor, Color darkColor) {
         double radius = (TITLE_SIZE / 2) - 8; //a bit smaller than backround field
         Circle moon = new Circle(radius);
 
-        //3D Effekt: Licht kommt von oben links
         RadialGradient gradient = new RadialGradient(
-                135,      //focusAngle (Lichtwinkel)
-                0.5,      //focusDistance
-                0.3, 0.3, //centerX, centerY
-                0.8,      //radius
-                true,     //proportional
+                135,
+                0.5,
+                0.3, 0.3,
+                0.8,
+                true,
                 CycleMethod.NO_CYCLE,
                 new Stop(0, lightColor),
                 new Stop(1, darkColor)
         );
 
         moon.setFill(gradient);
-
-        //Shadow behind the moon
         moon.setEffect(new DropShadow(5, Color.BLACK));
-
         return moon;
     }
 
@@ -213,14 +254,13 @@ public class OthelloGUI extends Application {
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         Random rand = new Random();
-        int starCount = 200; //Number of stars
+        int starCount = 200;
 
         for (int i = 0; i < starCount; i++) {
             double x = rand.nextDouble() * canvas.getWidth();
             double y = rand.nextDouble() * canvas.getHeight();
-            double size = rand.nextDouble() * 2 + 0.5; //Size between 0,5 and 2,5 pixels
+            double size = rand.nextDouble() * 2 + 0.5;
 
-            //Random colour
             if (rand.nextBoolean()) {
                 gc.setFill(Color.WHITE);
             } else if (rand.nextBoolean()) {
@@ -237,25 +277,19 @@ public class OthelloGUI extends Application {
         GameStatus currentStatus = model.gameStatus();
         if (currentStatus == GameStatus.RUNNING) {
 
-            /*if (PlayerOneTurn) {
-                statusLabel.setText("YOUR turn!(X)");
-            } else {
-                statusLabel.setText("AI(O) is thinking...");
-            }*/
-
         } else if (currentStatus == GameStatus.PLAYER_1_WON) {
             statusLabel.setText("YOU(X) WON!");
-            statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+            statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
             disableButtons();
 
         } else if (currentStatus == GameStatus.PLAYER_2_WON) {
             statusLabel.setText("AI(O) WON!");
-            statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+            statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
             disableButtons();
 
         } else if (currentStatus == GameStatus.DRAW) {
             statusLabel.setText("It's a DRAW!");
-            statusLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+            statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
             disableButtons();
         }
 
@@ -278,7 +312,8 @@ public class OthelloGUI extends Application {
         }
 
         PlayerOneTurn = true;
-        statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");;
+        statusLabel.setText("");
+        statusLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: white; -fx-font-weight: bold;");
         updateView();
     }
 
@@ -292,7 +327,7 @@ public class OthelloGUI extends Application {
     }
 
     private Circle createHologram() {
-        double radius = (TITLE_SIZE / 2) - 12; //Smaller than the moons
+        double radius = (TITLE_SIZE / 2) - 12;
         Circle hologram = new Circle(radius);
 
         hologram.setFill(Color.rgb(0, 255, 255, 0.2));

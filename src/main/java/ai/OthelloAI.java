@@ -40,10 +40,10 @@ public class OthelloAI implements Player {
 
     @Override
     public void init(int order, long t, Random rnd) {
+        //order: 0 == first player, 1 == second player
         this.isFirstPlayer = (order == 0);
         this.timeRemaining = t;
         this.random = rnd;
-        this.model = new Othello();
         this.isGameStart = true;
     }
 
@@ -71,7 +71,7 @@ public class OthelloAI implements Player {
         List<Move> moves = model.getPossibleMoves(isFirstPlayer);
 
         if (moves == null || moves.isEmpty()) {
-            System.out.println("No possible moves!");
+            System.out.println("AI have to PASS!");
             return null;
         }
 
@@ -88,21 +88,12 @@ public class OthelloAI implements Player {
         }
 
         return bestMove;
-        /*for (Move move : moves) {
-            int[][] internBoard = copyBoard(model.getBoard());
-            Othello internModel = new Othello(internBoard);
-
-            internModel.makeMove(isFirstPlayer, move.x, move.y);
-        }
-        Move rnd = moves.get(random.nextInt(moves.size()));
-        return rnd;*/
     }
 
     public Move findBestMove(int depth) {
         List<Move> moves = model.getPossibleMoves(isFirstPlayer);
 
         if (moves == null || moves.isEmpty()) {
-            System.out.println("No possible moves!");
             return null;
         }
 
@@ -144,7 +135,7 @@ public class OthelloAI implements Player {
         }
 
         boolean currentPlayerParams = (isMaximizingPlayer == isFirstPlayer);
-        List<Move> moves = model.getPossibleMoves(currentPlayerParams);
+        List<szte.mi.Move> moves = model.getPossibleMoves(currentPlayerParams);
 
         if (moves == null || moves.isEmpty()) {
             return MiniMax(model, depth - 1, alpha, beta, !isMaximizingPlayer);
@@ -220,7 +211,7 @@ public class OthelloAI implements Player {
                 }
             }
         }
-        
+
         return score;
     }
 
